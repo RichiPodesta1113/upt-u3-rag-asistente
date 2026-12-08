@@ -1,0 +1,20 @@
+image: node:22-alpine
+stages: [test, deploy]
+retrieval-tests:
+  stage: test
+  script:
+    - node --test --test-reporter=junit test.mjs > junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+    paths: [junit.xml]
+deploy-pages:
+  stage: deploy
+  needs: [retrieval-tests]
+  script:
+    - node build.mjs
+  pages:
+    publish: public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
